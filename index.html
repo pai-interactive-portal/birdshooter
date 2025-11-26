@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Bird Shooter</title>
+  <style>
+    body {
+      background: linear-gradient(#c8f0fe 37%, #eafcff 100%);
+      font-family: 'Comic Sans MS', 'Segoe UI', Arial, sans-serif;
+      margin: 0; padding:0; min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .game-col-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 97vh;
+      padding: 20px;
+    }
+
+    /* Layar Pemilihan Mode */
+    .mode-selection {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      text-align: center;
+      max-width: 1000px;
+      width: 100%;
+    }
+    .mode-title {
+      font-size: 2rem;
+      color: #08517a;
+      margin-bottom: 30px;
+    }
+    .mode-options {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      padding: 15px 30px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+      color: white;
+      font-weight: bold;
+      min-width: 120px;
+    }
+    .mode-btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(255,107,107,0.4);
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #4ecdc4, #44a08d);
+      box-shadow: 0 5px 15px rgba(78,205,196,0.4);
+    }
+
+    /* Layar Input Nama */
+    .name-input-screen {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      text-align: center;
+      max-width: 500px;
+      width: 90%;
+    }
+    .input-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    .input-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #08517a;
+    }
+    .input-field {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e7ff;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: #4ecdc4;
+    }
+
+    /* Panel Game */
+    .game-container {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .question-area {
+      background: #e1f6fb;
+      padding: 15px 25px;
+      border-radius: 15px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 8px #afe6ffd3;
+      text-align: center;
+      position: relative;
+    }
+    #soal-area {
+      font-size: 1.25rem;
+      color: #08517a;
+      font-weight: bold;
+      margin: 0;
+    }
+    #hasil, #penjelasan {
+      font-size: 1rem;
+      margin: 5px 0 0 0;
+      text-align: center;
+    }
+    #hasil { 
+      font-weight: bold;
+    }
+
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    .game-btn {
+      padding: 12px 25px;
+      font-size: 1rem;
+      background: linear-gradient(90deg,#ff6b6b,#ff8e8e 80%);
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      border-radius: 15px;
+      box-shadow: 1px 2px 13px #ff6b6b55;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 3px solid #ffd166;
+    }
+    .game-btn:hover:not(:disabled) {
+      transform: scale(1.05);
+      box-shadow: 1px 4px 20px #ff6b6b88;
+    }
+    .game-btn:disabled {
+      background: #bbdefb;
+      color: #555;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+    .game-btn.secondary {
+      background: linear-gradient(90deg,#6c757d,#868e96 80%);
+      border-color: #adb5bd;
+    }
+
+    /* Arena Game */
+    .game-arena {
+      width: 100%;
+      display: flex;
+      gap: 20px;
+      position: relative;
+    }
+    .single-arena {
+      width: 100%;
+    }
+    .duel-arena {
+      width: 100%;
+      display: flex;
+      gap: 20px;
+    }
+    .player-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .player-title {
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #08517a;
+      margin-bottom: 10px;
+      padding: 8px;
+      background: #e1f6fb;
+      border-radius: 10px;
+      position: relative;
+    }
+    .player-title.active {
+      background: #4ecdc4;
+      color: white;
+    }
+    .burung-area {
+      width: 100%;
+      height: 400px;
+      background: linear-gradient(to top, #6bdbfd 16%, #c9f0fb 97%);
+      position: relative;
+      border-radius: 20px;
+      box-shadow:0 6px 32px #21a2fa21;
+      overflow: hidden;
+      border-bottom: 9px solid #87dfb7ab;
+      border-top: 4px solid #b1eaff63;
+      user-select:none;
+    }
+    .ground {
+      width: 100%; height: 46px;
+      background: linear-gradient(90deg, #85c96d 60%, #edfcb9 100%);
+      border-radius: 0 0 20px 20px;
+      position: absolute;
+      bottom: 0; left: 0; z-index: 2;
+      box-shadow: 0 -6px 18px #9fd86d31;
+      border-top: 2.5px solid #b1ffbe;
+    }
+    
+    /* Score Display Inside Game Area */
+    .score-display {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 10;
+    }
+    .skor-bar {
+      background: #19374ce5;
+      color: #ffe943;
+      font-size: 1rem;
+      font-weight: bold;
+      padding: 8px 15px;
+      border-radius: 20px;
+      box-shadow: 0 1px 7px #1b62b13c;
+      border: 2px solid #e3ce78;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .skor-bar img { 
+      width: 20px; 
+      height:20px; 
+    }
+
+    .timer-display {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #08517a;
+      background: #e1f6fb;
+      padding: 8px 15px;
+      border-radius: 15px;
+      box-shadow: 0 2px 8px #afe6ffd3;
+      text-align: center;
+    }
+    .timer-display.warning {
+      color: #ff6b6b;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* Background elemen kartun */
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+      animation: cloudMove 40s linear infinite;
+      z-index: 1;
+      filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.1));
+    }
+    .cloud:nth-child(1) {
+      width: 80px; height: 40px;
+      top: 30px; left: -100px;
+      animation-duration: 45s;
+    }
+    .cloud:nth-child(2) {
+      width: 100px; height: 50px;
+      top: 70px; left: -150px;
+      animation-duration: 50s;
+    }
+    .cloud:nth-child(3) {
+      width: 60px; height: 30px;
+      top: 120px; left: -120px;
+      animation-duration: 40s;
+    }
+    @keyframes cloudMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 200px)); }
+    }
+
+    /* BURUNG KARTUN */
+    .burung {
+      position: absolute;
+      width: 80px; height: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: inherit;
+      z-index: 11;
+      transition: all 0.3s ease;
+      background:transparent;
+      user-select:none;
+      animation: birdFloat 3s ease-in-out infinite;
+      filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.2));
+    }
+    .burung img{
+      width:100%; height:100%; object-fit:contain;
+      pointer-events:none;
+      transition: all 0.3s ease;
+    }
+    .burung:hover {
+      transform: scale(1.1);
+    }
+    .burung:hover img {
+      transform: rotate(5deg);
+    }
+    .burung.benar { 
+      animation: correctDance 0.8s ease;
+      filter: drop-shadow(0 0 10px #4ecdc4);
+    }
+    .burung.salah { 
+      animation: wrongWobble 0.5s ease;
+      filter: drop-shadow(0 0 10px #ff6b6b);
+    }
+    .burung.kabur { 
+      opacity:0.5; 
+      pointer-events:none;
+      animation: fadeAway 1s ease forwards;
+    }
+    .burung.fadeout { 
+      animation: flyAway 1s ease forwards;
+    }
+    
+    /* Animasi burung kartun */
+    @keyframes birdFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+    @keyframes correctDance {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.2) rotate(10deg); }
+      50% { transform: scale(1.1) rotate(-10deg); }
+      75% { transform: scale(1.2) rotate(10deg); }
+    }
+    @keyframes wrongWobble {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px) rotate(-5deg); }
+      75% { transform: translateX(8px) rotate(5deg); }
+    }
+    @keyframes fadeAway {
+      to { opacity: 0; transform: scale(0.8); }
+    }
+    @keyframes flyAway {
+      to { 
+        opacity: 0; 
+        transform: translateY(-100px) rotate(360deg) scale(0.5);
+      }
+    }
+
+    /* KOIN KARTUN */
+    .burung-koin {
+      position: absolute;
+      width: 70px; height: 70px;
+      z-index:16; pointer-events: none;
+      animation: coinSpin 1.5s cubic-bezier(.2,1.65,.51,1) forwards;
+      display: flex; align-items: center; justify-content: center;
+      filter: drop-shadow(0 0 8px gold);
+    }
+    @keyframes coinSpin {
+      0%{ opacity:0; transform:scale(.5) rotate(0deg);}
+      25%{opacity:1; transform:scale(1.2) rotate(90deg);}
+      50%{transform:scale(1.3) rotate(180deg);}
+      75%{opacity:.9; transform:scale(1.2) rotate(270deg);}
+      100%{ opacity:0; transform: scale(1) translateY(-80px) rotate(360deg);}
+    }
+
+    /* Efek partikel kartun */
+    .particle {
+      position: absolute;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 20;
+      animation: particlePop 1s ease-out forwards;
+      filter: drop-shadow(1px 1px 2px rgba(0,0,0,0.3));
+    }
+    @keyframes particlePop {
+      0% { transform: translate(0, 0) scale(0); opacity: 1; }
+      50% { transform: translate(var(--tx), var(--ty)) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+
+    .label-opsi {
+      min-width:49px;
+      max-width:200px;
+      text-align: center;
+      font-size: 1rem;
+      color: #19436b;
+      font-weight: bold;
+      background: #fff9c4;
+      padding: 4px 8px;
+      border-radius: 15px;
+      margin-top: 5px;
+      box-shadow:0 2px 8px rgba(255, 235, 59, 0.3);
+      pointer-events: none;
+      user-select: none;
+      position: absolute;
+      left: 50%; transform: translateX(-50%);
+      top: 100%;
+      z-index:22;
+      border: 2px solid #ffd54f;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+    .burung:hover .label-opsi {
+      transform: translateX(-50%) translateY(-5px);
+      background: #fff176;
+    }
+
+    .pistol-cursor { 
+      cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="%23ff6b6b" stroke="%23ffffff" stroke-width="2"/><circle cx="16" cy="16" r="4" fill="%23ffffff"/></svg>'), crosshair !important; 
+    }
+
+    /* Screen Management */
+    .screen {
+      display: none;
+      width: 100%;
+    }
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Question Editor */
+    .question-editor {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      max-width: 1000px;
+      width: 93%;
+      margin-top: 20px;
+    }
+    .editor-instructions {
+      background: #e1f6fb;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+    .editor-textarea {
+      width: 100%;
+      height: 300px;
+      padding: 15px;
+      border: 2px solid #e0e7ff;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 1rem;
+      resize: vertical;
+      margin-bottom: 15px;
+    }
+    .editor-textarea:focus {
+      outline: none;
+      border-color: #4ecdc4;
+    }
+
+    @media (max-width: 768px) {
+      .duel-arena {
+        flex-direction: column;
+      }
+      .mode-options {
+        flex-direction: column;
+      }
+      .game-header {
+        flex-direction: column;
+        align-items: center;
+      }
+      .burung-area {
+        position: relative;
+        height: 400px; /*dan/atau 300px di mobile*/
+      }
+      .burung { position: absolute; top: 0; left: 0; }
+      }
+      .controls {
+        flex-direction: column;
+        align-items: center;
+      }
+      .game-btn {
+        width: 100%;
+        max-width: 200px;
+      }
+      .score-display {
+        position: relative;
+        top: 0;
+        right: 0;
+        flex-direction: row;
+        justify-content: center;
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-col-wrap">
+    <!-- ...Semua struktur HTML Anda... -->
+    <!-- Copy structure screen dll dari kode Anda! -->
+    <div id="modeScreen" class="screen active">
+      <div class="mode-selection">
+        <h1 class="mode-title">🎯 BIRD SHOOTER</h1>
+        <p style="color: #666; margin-bottom: 30px;">Mode Permainan</p>
+        <div class="mode-options">
+          <button class="mode-btn active" data-mode="single">Single Mode</button>
+          <button class="mode-btn" data-mode="duel">Versus Mode</button>
+        </div>
+        <div class="controls">
+          <button id="btn-next-mode" class="game-btn">Lanjut →</button>
+        </div>
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 2px dashed #e0e7ff;">
+          <button id="btn-edit-questions" class="game-btn secondary">✏️ Edit Soal</button>
+        </div>
+      </div>
+    </div>
+    <div id="nameScreen" class="screen">
+      <div class="name-input-screen">
+        <h1 class="mode-title" id="nameScreenTitle">Masukkan Nama Pemain</h1>
+        <div id="nameInputs"></div>
+        <div class="controls">
+          <button id="btn-back-mode" class="game-btn secondary">← Kembali</button>
+          <button id="btn-start-game" class="game-btn">Mulai!</button>
+        </div>
+      </div>
+    </div>
+    <div id="gameScreen" class="screen">
+      <div class="game-container">
+        <div class="question-area">
+          <div id="soal-area">Klik "Mulai" untuk memulai perburuan!</div>
+          <div id="hasil"></div>
+          <div id="penjelasan"></div>
+        </div>
+        <div class="game-arena" id="gameArena"></div>
+        <div class="controls">
+          <button id="btn-restart" class="game-btn secondary">Ulangi</button>
+        </div>
+      </div>
+    </div>
+    <div id="editorScreen" class="screen">
+      <div class="mode-selection">
+        <h1 class="mode-title">✏️ Editor Soal</h1>
+        <div class="question-editor">
+          <div class="editor-instructions">
+            <strong>Format Penulisan Soal:</strong><br>
+            1. Tuliskan pertanyaan (tanpa diawali dengan nomor soal)<br>
+            2. Tuliskan pilihan jawaban (tanpa diawali dengan opsi a, b, c, d)<br>
+            3. Tandai jawaban yang benar dengan simbol bintang (*) di awal pilihan jawaban<br>
+            4. Pisahkan setiap soal dengan baris kosong (enter)<br><br>
+            <strong>Contoh:</strong><br>
+            Apa nama ibukota Indonesia?<br>
+            *Jakarta<br>
+            Bandung<br>
+            Surabaya<br>
+            Medan<br>
+          </div>
+          <textarea class="editor-textarea" id="questionEditor" placeholder="Tulis soal-soal Anda di sini..."></textarea>
+          <div class="controls">
+            <button id="btn-editor-back" class="game-btn secondary">← Kembali</button>
+            <button id="btn-load-default" class="game-btn secondary">Soal Bawaan</button>
+            <button id="btn-save-questions" class="game-btn">💾 Simpan Soal</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<script>
+const BURUNG_IMAGES = [
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M20,50 Q40,30 60,50 Q80,70 60,90 Q40,70 20,50' fill='%234ECDC4'/><circle cx='35' cy='45' r='8' fill='white'/><circle cx='35' cy='45' r='4' fill='black'/><path d='M60,50 L80,40 L75,50 L80,60 Z' fill='%23FF6B6B'/></svg>",
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M30,50 Q50,25 70,50 Q90,75 70,100 Q50,75 30,50' fill='%23FFD166'/><circle cx='45' cy='45' r='8' fill='white'/><circle cx='45' cy='45' r='4' fill='black'/><path d='M70,50 L90,35 L85,50 L90,65 Z' fill='%23FF6B6B'/></svg>",
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M25,55 Q45,30 65,55 Q85,80 65,105 Q45,80 25,55' fill='%23FF9E7D'/><circle cx='40' cy='50' r='8' fill='white'/><circle cx='40' cy='50' r='4' fill='black'/><path d='M65,55 L85,40 L80,55 L85,70 Z' fill='%236A0572'/></svg>"
+];
+
+const COIN_IMAGE = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23FFD700' stroke='%23FFA500' stroke-width='4'/><circle cx='50' cy='50' r='35' fill='%23FFEC8B'/><circle cx='50' cy='50' r='25' fill='%23FFD700' stroke='%23FFA500' stroke-width='2'/><text x='50' y='62' font-family='Comic Sans MS' font-size='24' text-anchor='middle' fill='%23FFA500' font-weight='bold'>$</text></svg>";
+
+const DEFAULT_QUESTIONS = [
+  { soal: "Hari Raya setelah menjalankan Puasa Ramadhan adalah...", pilihan: ["Idul Adha", "Natal", "Idul Fitri", "Waisak"], benar: 2, penjelasan: "Idul Fitri dirayakan setelah menjalani Puasa Ramadhan oleh umat Islam." },
+  { soal: "Nama nabi terakhir yang diutus oleh Allah adalah...", pilihan: ["Nabi Musa", "Nabi Isa", "Nabi Muhammad", "Nabi Nuh"], benar: 2, penjelasan: "Nabi Muhammad Saw. adalah nabi terakhir yang diutus oleh Allah." },
+  { soal: "Kitab suci umat Islam adalah...", pilihan: ["Al-Qur'an", "Injil", "Weda", "Tripitaka"], benar: 0, penjelasan: "Al-Qur'an adalah kitab suci umat Islam." },
+  { soal: "Berapa jumlah rakaat shalat Maghrib?", pilihan: ["2", "3", "4", "5"], benar: 1, penjelasan: "Shalat Maghrib dikerjakan 3 rakaat."},
+  { soal: "Hari Raya Idul Adha diperingati pada Bulan...", pilihan: ["Ramadhan", "Zulhijjah", "Syawal", "Muharam"], benar: 1, penjelasan: "Hari Raya Idul Adha diperingati pada bulan Bulan Zulhijjah."},
+  { soal: "Tempat ibadah umat Islam disebut...", pilihan: ["Gereja", "Pura", "Vihara", "Masjid"], benar: 3, penjelasan: "Masjid adalah tempat ibadah umat Islam." },
+  { soal: "Rukun Iman berjumlah...", pilihan: ["4", "5", "6", "7"], benar: 2, penjelasan: "Rukun Iman ada 6." },
+  { soal: "Berapa jumlah Rukun Islam?", pilihan: ["3", "4", "5", "6"], benar: 2, penjelasan: "Rukun Islam ada 5." },
+  { soal: "Nabi Muhammad menerima wahyu pertama di...", pilihan: ["Ka'bah", "Gua Tsur", "Gunung Uhud", "Gua Hira"], benar: 3, penjelasan: "Nabi Muhammad menerima wahyu pertama di Gua Hira." },
+  { soal: "Ibadah puasa dilakukan pada bulan...", pilihan: ["Syawal", "Ramadhan", "Muharram", "Rabiul Awal"], benar: 1, penjelasan: "Puasa wajib dilaksanakan pada bulan Ramadhan." }
+];
+
+let gameState = {
+  mode: 'single',
+  players: ['Pemain 1', 'Pemain 2'],
+  scores: [0, 0],
+  currentRound: 0,
+  currentQuestionIndex: 0,
+  questionsPerRound: 10,
+  isPlaying: false,
+  timer: null,
+  timeLeft: 10,
+  usedQuestions: [],
+  currentQuestions: [],
+  animationFrameIds: {}
+};
+
+const modeScreen = document.getElementById('modeScreen');
+const nameScreen = document.getElementById('nameScreen');
+const gameScreen = document.getElementById('gameScreen');
+const editorScreen = document.getElementById('editorScreen');
+const nameScreenTitle = document.getElementById('nameScreenTitle');
+const nameInputs = document.getElementById('nameInputs');
+const gameArena = document.getElementById('gameArena');
+const soalArea = document.getElementById('soal-area');
+const hasil = document.getElementById('hasil');
+const penjelasan = document.getElementById('penjelasan');
+const questionEditor = document.getElementById('questionEditor');
+let currentQuestions = JSON.parse(localStorage.getItem('customQuestions')) || DEFAULT_QUESTIONS;
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    gameState.mode = this.dataset.mode;
+  });
+});
+
+document.getElementById('btn-next-mode').addEventListener('click', showNameScreen);
+document.getElementById('btn-back-mode').addEventListener('click', showModeScreen);
+document.getElementById('btn-start-game').addEventListener('click', startGame);
+document.getElementById('btn-restart').addEventListener('click', restartGame);
+document.getElementById('btn-edit-questions').addEventListener('click', showEditorScreen);
+document.getElementById('btn-editor-back').addEventListener('click', showModeScreen);
+document.getElementById('btn-load-default').addEventListener('click', loadDefaultQuestions);
+document.getElementById('btn-save-questions').addEventListener('click', saveCustomQuestions);
+
+function showModeScreen() {
+  nameScreen.classList.remove('active');
+  gameScreen.classList.remove('active');
+  editorScreen.classList.remove('active');
+  modeScreen.classList.add('active');
+}
+function showNameScreen() {
+  modeScreen.classList.remove('active');
+  nameScreen.classList.add('active');
+  nameScreenTitle.textContent = gameState.mode === 'single' ? 'Masukkan Nama Pemain' : 'Masukkan Nama Pemain';
+  nameInputs.innerHTML = '';
+  if (gameState.mode === 'single') {
+    nameInputs.innerHTML = `
+      <div class="input-group">
+        <label class="input-label">Nama Pemain</label>
+        <input type="text" class="input-field" id="player1" value="Pemain 1" placeholder="Masukkan nama pemain">
+      </div>
+    `;
+  } else {
+    nameInputs.innerHTML = `
+      <div class="input-group">
+        <label class="input-label">Nama Pemain 1</label>
+        <input type="text" class="input-field" id="player1" value="Pemain 1" placeholder="Masukkan nama pemain 1">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Nama Pemain 2</label>
+        <input type="text" class="input-field" id="player2" value="Pemain 2" placeholder="Masukkan nama pemain 2">
+      </div>
+    `;
+  }
+}
+function showEditorScreen() {
+  modeScreen.classList.remove('active');
+  editorScreen.classList.add('active');
+  questionEditor.value = convertQuestionsToText(currentQuestions);
+}
+function convertQuestionsToText(questions) {
+  return questions.map(q => {
+    let text = q.soal + '\n';
+    q.pilihan.forEach((answer, index) => {
+      text += (index === q.benar ? '*' : '') + answer + '\n';
+    });
+    return text;
+  }).join('\n');
+}
+function parseQuestionsFromText(text) {
+  const blocks = text.trim().split(/\n\s*\n/);
+  const questions = [];
+  for (const block of blocks) {
+    const lines = block.trim().split('\n').filter(line => line.trim());
+    if (lines.length < 3) continue;
+    const question = lines[0].trim();
+    const answers = [];
+    let correctIndex = -1;
+    for (let i = 1; i < lines.length; i++) {
+      let line = lines[i].trim();
+      if (line.startsWith('*')) {
+        correctIndex = answers.length;
+        line = line.substring(1).trim();
+      }
+      if (line) {
+        answers.push(line);
+      }
+    }
+    if (question && answers.length >= 2 && correctIndex >= 0) {
+      questions.push({
+        soal: question,
+        pilihan: answers,
+        benar: correctIndex,
+        penjelasan: "Jawaban benar telah ditandai dengan bintang (*)"
+      });
+    }
+  }
+  return questions;
+}
+function loadDefaultQuestions() {
+  if (confirm('Muat soal default? Soal custom yang sudah disimpan akan diganti.')) {
+    currentQuestions = [...DEFAULT_QUESTIONS];
+    questionEditor.value = convertQuestionsToText(currentQuestions);
+    localStorage.removeItem('customQuestions');
+  }
+}
+function saveCustomQuestions() {
+  const text = questionEditor.value.trim();
+  if (!text) {
+    alert('Editor soal kosong! Silakan tulis soal terlebih dahulu.');
+    return;
+  }
+  try {
+    const parsedQuestions = parseQuestionsFromText(text);
+    if (parsedQuestions.length === 0) {
+      alert('Tidak ada soal valid yang ditemukan! Periksa format penulisan.');
+      return;
+    }
+    currentQuestions = parsedQuestions;
+    localStorage.setItem('customQuestions', JSON.stringify(currentQuestions));
+    alert(`Berhasil menyimpan ${parsedQuestions.length} soal!`);
+  } catch (error) {
+    alert('Terjadi kesalahan saat memproses soal. Periksa format penulisan.');
+  }
+}
+function startGame() {
+  gameState.players[0] = document.getElementById('player1').value || 'Pemain 1';
+  if (gameState.mode === 'duel') {
+    gameState.players[1] = document.getElementById('player2').value || 'Pemain 2';
+  }
+  gameState.scores = [0, 0];
+  gameState.currentRound = 0;
+  gameState.currentQuestionIndex = 0;
+  gameState.usedQuestions = [];
+  gameState.currentQuestions = [];
+  gameState.animationFrameIds = {};
+  nameScreen.classList.remove('active');
+  gameScreen.classList.add('active');
+  setupGameScreen();
+  startRound();
+}
+function setupGameScreen() {
+  gameArena.innerHTML = '';
+  if (gameState.mode === 'single') {
+    gameArena.innerHTML = `
+      <div class="single-arena">
+        <div class="score-display">
+          <div class="timer-display" id="timerDisplay">10s</div>
+          <div class="skor-bar">
+            <img src="${COIN_IMAGE}" alt="koin">
+            <span>${gameState.players[0]}: <span id="score1">0</span></span>
+          </div>
+        </div>
+        <div class="burung-area" id="burungArea1">
+          <div class="cloud"></div>
+          <div class="cloud"></div>
+          <div class="cloud"></div>
+          <div class="ground"></div>
+        </div>
+      </div>
+    `;
+  } else {
+    gameArena.innerHTML = `
+      <div class="duel-arena">
+        <div class="player-section">
+          <div class="player-title active" id="player1Title">${gameState.players[0]}</div>
+          <div class="score-display">
+            <div class="timer-display" id="timerDisplay1">10s</div>
+            <div class="skor-bar">
+              <img src="${COIN_IMAGE}" alt="koin">
+              <span><span id="score1">0</span></span>
+            </div>
+          </div>
+          <div class="burung-area" id="burungArea1">
+            <div class="cloud"></div>
+            <div class="cloud"></div>
+            <div class="cloud"></div>
+            <div class="ground"></div>
+          </div>
+        </div>
+        <div class="player-section">
+          <div class="player-title" id="player2Title">${gameState.players[1]}</div>
+          <div class="score-display">
+            <div class="timer-display" id="timerDisplay2">10s</div>
+            <div class="skor-bar">
+              <img src="${COIN_IMAGE}" alt="koin">
+              <span><span id="score2">0</span></span>
+            </div>
+          </div>
+          <div class="burung-area" id="burungArea2">
+            <div class="cloud"></div>
+            <div class="cloud"></div>
+            <div class="cloud"></div>
+            <div class="ground"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+}
+function startRound() {
+  if (gameState.currentRound >= 1) {
+    endGame();
+    return;
+  }
+  gameState.currentRound++;
+  gameState.currentQuestionIndex = 0;
+  gameState.isPlaying = true;
+  const availableQuestions = currentQuestions.filter(q => !gameState.usedQuestions.includes(q));
+  const questionsNeeded = Math.min(gameState.questionsPerRound, availableQuestions.length);
+  if (questionsNeeded === 0) {
+    gameState.usedQuestions = [];
+    startRound();
+    return;
+  }
+  gameState.currentQuestions = [];
+  for (let i = 0; i < questionsNeeded; i++) {
+    const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+    gameState.currentQuestions.push(availableQuestions[randomIndex]);
+    gameState.usedQuestions.push(availableQuestions[randomIndex]);
+    availableQuestions.splice(randomIndex, 1);
+  }
+  startQuestion();
+}
+
+function startQuestion() {
+  if (gameState.currentQuestionIndex >= gameState.currentQuestions.length) {
+    endRound();
+    return;
+  }
+  const question = gameState.currentQuestions[gameState.currentQuestionIndex];
+  gameState.timeLeft = 10;
+  soalArea.textContent = `Soal ${gameState.currentQuestionIndex + 1}/${gameState.currentQuestions.length}: ${question.soal}`;
+  soalArea.style.color = "#08517a";
+  hasil.textContent = '';
+  penjelasan.textContent = '';
+
+  gameState.isPlaying = true; // <========= PATCH: update state sebelum animasi!
+  setupBirdsForArena('burungArea1', question, 0, () => {
+    if (gameState.mode === 'duel') {
+      setupBirdsForArena('burungArea2', question, 1, () => {
+        startTimer();
+      });
+    } else {
+      startTimer();
+    }
+  });
+}
+
+function startTimer() {
+  clearInterval(gameState.timer);
+  updateTimerDisplay();
+  gameState.timer = setInterval(() => {
+    gameState.timeLeft--;
+    updateTimerDisplay();
+    if (gameState.timeLeft <= 0) {
+      clearInterval(gameState.timer);
+      handleTimeOut();
+    }
+  }, 1000);
+}
+function updateTimerDisplay() {
+  const timerElements = document.querySelectorAll('.timer-display');
+  timerElements.forEach(timer => {
+    timer.textContent = `${gameState.timeLeft}s`;
+    timer.className = `timer-display${gameState.timeLeft <= 5 ? ' warning' : ''}`;
+  });
+}
+
+function setupBirdsForArena(arenaId, question, playerIndex, onReady, shouldStartAnim = true) {
+  const arena = document.getElementById(arenaId);
+  arena.querySelectorAll('.burung, .burung-koin, .particle').forEach(el => el.remove());
+  if (gameState.animationFrameIds[arenaId]) {
+    cancelAnimationFrame(gameState.animationFrameIds[arenaId]);
+    gameState.animationFrameIds[arenaId] = null;
+  }
+  arena.classList.add('pistol-cursor');
+
+  function buatBurungSetelahDomSiap() {
+    let rect = arena.getBoundingClientRect();
+    if (rect.width < 100 || rect.height < 100) {
+      requestAnimationFrame(buatBurungSetelahDomSiap);
+      return;
+    }
+    let area = { w: rect.width, h: rect.height };
+    const zigAll = zigzagProps(area, question.pilihan.length, 50, 30);
+    const burungObjs = [];
+    question.pilihan.forEach((teks, i) => {
+      const div = document.createElement('div');
+      div.className = "burung";
+      div.tabIndex = 0;
+      const img = document.createElement('img');
+      img.src = BURUNG_IMAGES[Math.floor(Math.random() * BURUNG_IMAGES.length)];
+      img.alt = 'burung';
+      div.appendChild(img);
+      const lbl = document.createElement('div');
+      lbl.className = "label-opsi";
+      lbl.textContent = teks;
+      div.appendChild(lbl);
+      arena.appendChild(div);
+      const zig = zigAll[i];
+      div.style.left = zig.x + "px";
+      div.style.top = zig.y + "px";
+      burungObjs.push({
+        el: div,
+        idx: i,
+        benar: i === question.benar,
+        zig,
+        t: 0,
+        state: 'jalan',
+        playerIndex: playerIndex
+      });
+      div.addEventListener('click', () => handleBirdClick(burungObjs, i, question, playerIndex));
+    });
+    arena.burungObjs = burungObjs;
+
+    // Patch penting: mulai animasi saat arena sudah siap
+    if (shouldStartAnim) animateBirds(arenaId);
+
+    if (onReady) onReady();
+  }
+  requestAnimationFrame(buatBurungSetelahDomSiap);
+}
+
+function handleTimeOut() {
+  if (!gameState.isPlaying) return;
+  gameState.isPlaying = false; // <-- PATCH!
+  clearInterval(gameState.timer);
+  const question = gameState.currentQuestions[gameState.currentQuestionIndex];
+  soalArea.style.color = "#e53162";
+  hasil.textContent = "Waktu habis!";
+  penjelasan.textContent = `Jawaban benar: ${question.pilihan[question.benar]}`;
+  document.querySelectorAll('.burung-area').forEach(arena => {
+    if (arena.burungObjs) {
+      arena.burungObjs.forEach(obj => {
+        if (obj.benar) { obj.el.classList.add('benar'); }
+        else { obj.el.classList.add('kabur'); }
+      });
+    }
+  });
+  setTimeout(nextQuestion, 1200);
+}
+
+function handleBirdClick(burungObjs, clickedIndex, question, playerIndex) {
+  if (!gameState.isPlaying) return;
+  gameState.isPlaying = false; // <-- PATCH!
+  clearInterval(gameState.timer);
+  const isCorrect = clickedIndex === question.benar;
+  if (isCorrect) {
+    gameState.scores[playerIndex]++;
+    document.getElementById(`score${playerIndex + 1}`).textContent = gameState.scores[playerIndex];
+  }
+  soalArea.style.color = isCorrect ? "#26b72f" : "#e53162";
+  hasil.textContent = isCorrect ? "Benar! 🎉 Dapat 1 koin!" : "Kurang tepat!";
+  penjelasan.textContent = question.penjelasan;
+  burungObjs.forEach(obj => {
+    if (obj.idx === clickedIndex) {
+      if (isCorrect) {
+        obj.el.classList.add('benar');
+        setTimeout(() => {
+          obj.el.classList.remove('burung');
+          obj.el.classList.add('burung-koin');
+          obj.el.querySelector('img').src = COIN_IMAGE;
+          obj.el.querySelector('.label-opsi')?.remove();
+        }, 500);
+      } else { obj.el.classList.add('salah'); }
+    } else if (obj.benar) { obj.el.classList.add('benar'); }
+    else { obj.el.classList.add('kabur'); }
+  });
+  setTimeout(nextQuestion, 1200);
+}
+
+function zigzagProps(area, num, marginY, marginX) {
+  const res = [];
+  const yArea = area.h - marginY - 80;
+  const xArea = area.w - 100;
+  const grid = yArea / (num + 1);
+  for(let i = 0; i < num; i++) {
+    const y0 = marginY + (i + 0.8) * grid + Math.random() * 25;
+    res.push({
+      y: y0,
+      x: Math.random() * xArea,
+      ampY: 20 + Math.random() * 15,
+      ampX: 30 + Math.random() * 12,
+      phase: Math.random() * Math.PI * 2,
+      speed: .012 + Math.random() * .006,
+      freq: .0012 + Math.random() * 0.0018,
+      signX: Math.random() > 0.5 ? 1 : -1,
+      limitL: 10,
+      limitR: xArea,
+    });
+  }
+  return res;
+}
+function animateBirds(arenaId) {
+  const arena = document.getElementById(arenaId);
+  if (!arena || !arena.burungObjs || !gameState.isPlaying) return;
+  let lanjut = false;
+  for(const obj of arena.burungObjs) {
+    if(obj.state === 'jalan') {
+      obj.t += 6 + (Math.random() * 4);
+      const yB = obj.zig.y + obj.zig.ampY * Math.sin(obj.t * obj.zig.freq + obj.zig.phase);
+      let newX = obj.zig.x + obj.t * obj.zig.speed * obj.zig.signX * 0.4;
+      if(newX < obj.zig.limitL) { newX = obj.zig.limitL; obj.zig.signX *= -1; }
+      if(newX > obj.zig.limitR) { newX = obj.zig.limitR; obj.zig.signX *= -1; }
+      obj.el.style.left = newX + "px";
+      obj.el.style.top = yB + "px";
+      obj.x = newX;
+      obj.y = yB;
+      lanjut = true;
+    }
+  }
+  if(lanjut) {
+    gameState.animationFrameIds[arenaId] = requestAnimationFrame(() => animateBirds(arenaId));
+  }
+}
+function nextQuestion() {
+  gameState.currentQuestionIndex++;
+  if (gameState.currentQuestionIndex < gameState.currentQuestions.length) {
+    startQuestion();
+  } else {
+    endRound();
+  }
+}
+function endRound() {
+  gameState.isPlaying = false;
+  clearInterval(gameState.timer);
+  let roundText = `Ronde ${gameState.currentRound} selesai! `;
+  if (gameState.mode === 'single') {
+    roundText += `${gameState.players[0]} mendapatkan ${gameState.scores[0]} poin!`;
+  } else {
+    if (gameState.scores[0] > gameState.scores[1]) {
+      roundText += `${gameState.players[0]} memenangkan ronde ini!`;
+    } else if (gameState.scores[1] > gameState.scores[0]) {
+      roundText += `${gameState.players[1]} memenangkan ronde ini!`;
+    } else {
+      roundText += "Ronde ini berakhir seri!";
+    }
+  }
+  soalArea.textContent = roundText;
+  hasil.textContent = '';
+  penjelasan.textContent = '';
+  document.querySelectorAll('.burung-area').forEach(arena => {
+    arena.querySelectorAll('.burung, .burung-koin, .particle').forEach(el => el.remove());
+    arena.classList.remove('pistol-cursor');
+  });
+  Object.values(gameState.animationFrameIds).forEach(id => {
+    if (id) cancelAnimationFrame(id);
+  });
+  gameState.animationFrameIds = {};
+}
+function endGame() {
+  gameState.isPlaying = false;
+  clearInterval(gameState.timer);
+  let winnerText = 'Permainan selesai! ';
+  if (gameState.mode === 'single') {
+    winnerText += `${gameState.players[0]} mendapatkan total ${gameState.scores[0]} poin!`;
+  } else {
+    if (gameState.scores[0] > gameState.scores[1]) {
+      winnerText += `🎉 ${gameState.players[0]} menang dengan ${gameState.scores[0]} poin!`;
+    } else if (gameState.scores[1] > gameState.scores[0]) {
+      winnerText += `🎉 ${gameState.players[1]} menang dengan ${gameState.scores[1]} poin!`;
+    } else {
+      winnerText += `🤝 Seri! Kedua pemain mendapatkan ${gameState.scores[0]} poin!`;
+    }
+  }
+  soalArea.textContent = winnerText;
+  hasil.textContent = '';
+  penjelasan.textContent = '';
+  document.querySelectorAll('.burung-area').forEach(arena => {
+    arena.querySelectorAll('.burung, .burung-koin, .particle').forEach(el => el.remove());
+    arena.classList.remove('pistol-cursor');
+  });
+  Object.values(gameState.animationFrameIds).forEach(id => {
+    if (id) cancelAnimationFrame(id);
+  });
+  gameState.animationFrameIds = {};
+}
+function restartGame() {
+  gameScreen.classList.remove('active');
+  modeScreen.classList.add('active');
+}
+</script>
+</body>
+</html>
